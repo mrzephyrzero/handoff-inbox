@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "HI-04"
+project = "handoff-inbox"
+title = "hi CLI with Claude Code hook"
+depends = ["HI-02", "HI-03"]
+writes = ["src/handoff_inbox/cli.py"]
+reads = ["tests/test_cli.py", "src/handoff_inbox/store.py", "src/handoff_inbox/route.py", "src/handoff_inbox/brief.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_cli.py"
+spec = '''
+Module handoff_inbox.cli: main(argv: list[str] | None = None) -> int (argparse, prog "hi"), global --dir (default ".").
+- hi add TEXT... [--tag T (repeatable)]: text = words joined by spaces, or stdin when TEXT is exactly "-".
+  Routing before saving: build tags as Inbox.add would (given tags + #hashtags, lowercase, de-duplicated), make a
+  probe Note(id="", text=stripped text, created="", tags=..., slot=None, status="open"),
+  slot = route(probe, load_rules(dir)); then inbox.add(text, tags=..., slot=slot). Print "added <id>".
+- hi list [--all]: one line per note: "<id> [<slot or ->] <text> #tag1 #tag2" (open notes only unless --all).
+- hi next [--slot S]: print brief(open notes, slot).
+- hi done ID: print "done <full id>".
+- hi hook: for a Claude Code SessionStart hook. If there are open notes print exactly one JSON object
+  {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": <brief>}}; otherwise print nothing.
+- InboxError / InboxRulesError: print "hi: <message>" to stderr, return 2. Success returns 0.
+Add  if __name__ == "__main__": raise SystemExit(main())
+'''

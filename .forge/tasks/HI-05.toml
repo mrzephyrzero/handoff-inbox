@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "HI-05"
+project = "handoff-inbox"
+title = "README and CI"
+depends = ["HI-04"]
+writes = ["README.md", ".github/workflows/ci.yml"]
+reads = ["tests/test_docs.py", "pyproject.toml", "src/handoff_inbox/cli.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_docs.py"
+spec = '''
+Open-source README, English, concise. "## " sections in order: Why, How it works, Install, Quick start, Routing,
+Claude Code hook, Design notes, License.
+- Why: while a coding agent works you get ideas for later; typing them into the running session derails it,
+  and keeping them in your head loses them. Handoff Inbox keeps them out of the active context and hands them to
+  the next task as a ready brief.
+- Install: pip install git+https://github.com/mrzephyrzero/handoff-inbox ; dev: pip install -e ".[dev]".
+- Quick start: hi add "...", hi add - (from a pipe), hi list, hi next, hi done <id>. Show only commands and the
+  shape of the brief (a short example built by hand from the documented format, clearly labelled "Example").
+- Routing: .handoff/routes.json example with slot, match and tags; first rule wins; invalid file is an error.
+- Claude Code hook: a .claude/settings.json snippet registering "hi hook" as a SessionStart command hook
+  ({"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "hi hook"}]}]}}); it prints nothing when
+  the inbox is empty.
+- Design notes: append-only JSONL you can read and commit, atomic rewrite on done, no network, no dependencies.
+  One sentence: built with a local LLM driven by test-first task cards in `.forge/tasks`.
+.github/workflows/ci.yml: push and pull_request, matrix Python 3.10-3.13, pip install -e ".[dev]", ruff check .,
+ruff format --check ., pytest -q.
+'''

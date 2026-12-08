@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "HI-02"
+project = "handoff-inbox"
+title = "Routing rules from routes.json"
+depends = ["HI-01"]
+writes = ["src/handoff_inbox/route.py"]
+reads = ["tests/test_route.py", "src/handoff_inbox/store.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_route.py"
+spec = '''
+Module handoff_inbox.route, stdlib only. The rules file is user input: validate it, fail loudly.
+
+class InboxRulesError(Exception)
+@dataclass(frozen=True) class Rule: slot: str, match: tuple[str, ...] = (), tags: tuple[str, ...] = ()
+load_rules(root: Path | str) -> list[Rule]
+  Reads <root>/.handoff/routes.json: a JSON list of objects with "slot" (str, required), optional "match" and
+  "tags" (lists of str). Missing file -> []. Invalid JSON, not a list, missing/non-str slot, or non-list
+  match/tags -> InboxRulesError.
+route(note: Note, rules: list[Rule]) -> str | None
+  First rule where any rule tag is in note.tags, or any match string occurs in note.text (case-insensitive).
+'''

@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "HI-01"
+project = "handoff-inbox"
+title = "Append-only inbox of notes"
+writes = ["src/handoff_inbox/store.py"]
+reads = ["tests/test_store.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_store.py"
+spec = '''
+Module handoff_inbox.store, stdlib only.
+
+class InboxError(Exception)
+@dataclass(frozen=True) class Note: id: str, text: str, created: str, tags: tuple[str, ...], slot: str | None, status: str
+
+class Inbox:
+  __init__(self, root: Path | str): file = Path(root) / ".handoff" / "inbox.jsonl" (one JSON object per line,
+    keys id, text, created, tags (list), slot, status). Create the folder lazily on first write.
+  add(self, text: str, tags: Iterable[str] = (), slot: str | None = None, now: datetime | None = None) -> Note
+    text is stripped; empty -> InboxError. tags = given tags then every "#word" in the text (re "#(\w+)"),
+    lowercased, de-duplicated keeping first occurrence. created = (now or datetime.now(timezone.utc)).isoformat().
+    id = first 8 hex chars of sha256(f"{text}|{created}"). status "open". Append one line (open in "a" mode).
+  list(self, status: str | None = "open") -> list[Note]: in file order; status None = all.
+    A line that is not valid JSON or lacks a key -> InboxError mentioning "line <n>" (never skip silently).
+  done(self, prefix: str) -> Note: prefix at least 4 chars and matching exactly one id, else InboxError.
+    Mark it "done" and rewrite the whole file atomically: write <file>.tmp then os.replace. Return the updated note.
+'''

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 mrzephyrzero
+id = "HI-03"
+project = "handoff-inbox"
+title = "Markdown brief for the next session"
+depends = ["HI-01"]
+writes = ["src/handoff_inbox/brief.py"]
+reads = ["tests/test_brief.py", "src/handoff_inbox/store.py"]
+test = "{python} -m pytest -q -p no:cacheprovider tests/test_brief.py"
+spec = '''
+Module handoff_inbox.brief, stdlib only.
+
+brief(notes: list[Note], slot: str | None = None) -> str
+- If slot is given keep only notes with that slot.
+- No notes: "# Handoff brief\n\nInbox is empty.\n".
+- Otherwise: "# Handoff brief", blank, "<n> open note." or "<n> open notes." (singular for 1), blank,
+  then one section per slot in alphabetical order, then notes without slot under "## Unsorted" (last).
+  Section: "## <slot>", blank, one line per note "- [<id>] <text>" plus " (#tag1 #tag2)" when it has tags, blank.
+'''
